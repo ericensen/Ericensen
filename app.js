@@ -12,6 +12,7 @@ import {
   createCelebrityChoices,
   masteryScore
 } from "./lib/celebrityLearning.mjs";
+import { quickCluesWords } from "./data/quickCluesWords.mjs";
 
 const routes = new Map([
   ["home", document.querySelector("#home-view")],
@@ -19,6 +20,7 @@ const routes = new Map([
   ["facecards", document.querySelector("#facecards-view")],
   ["tasha", document.querySelector("#tasha-view")],
   ["ecosystem", document.querySelector("#ecosystem-view")],
+  ["quickclues", document.querySelector("#quickclues-view")],
   ["starhopper", document.querySelector("#starhopper-view")],
   ["blocks", document.querySelector("#blocks-view")]
 ]);
@@ -51,6 +53,13 @@ const appRegistry = [
     kicker: "Simulation",
     description: "Tune Eco populations with plant growth, cover, energy, mating, movement, and reproduction.",
     accent: "olive"
+  },
+  {
+    id: "quickclues",
+    title: "Quick Clues",
+    kicker: "Team word game",
+    description: "Race a one-minute clock across five clue decks with two-team scoring.",
+    accent: "gold"
   },
   {
     id: "starhopper",
@@ -141,6 +150,7 @@ function renderRoute() {
   celebrityTrainer.setRouteActive(activeRoute === "facecards");
   tashaTrivia.setRouteActive(activeRoute === "tasha");
   ecosystemLab.setRouteActive(activeRoute === "ecosystem");
+  quickClues.setRouteActive(activeRoute === "quickclues");
 
   if (activeRoute === "blocks") {
     tetris.draw();
@@ -2217,6 +2227,336 @@ const ecosystemLab = (() => {
       } else {
         stopLoop();
       }
+    }
+  };
+})();
+
+const quickClues = (() => {
+  const view = document.querySelector("#quickclues-view");
+  const storageKey = "ericensen-quickclues-v1";
+  const roundSeconds = 60;
+  const categories = [
+    { id: "food", label: "Food" },
+    { id: "famousPeople", label: "Famous people" },
+    { id: "geography", label: "Geography" },
+    { id: "animals", label: "Animals" },
+    { id: "movies", label: "Popular movies" }
+  ];
+  const elements = {
+    teamButtons: [
+      document.querySelector("#quickclues-team-one"),
+      document.querySelector("#quickclues-team-two")
+    ],
+    scoreValues: [
+      document.querySelector("#quickclues-score-one"),
+      document.querySelector("#quickclues-score-two")
+    ],
+    previousCategory: document.querySelector("#quickclues-category-previous"),
+    nextCategory: document.querySelector("#quickclues-category-next"),
+    categoryValue: document.querySelector("#quickclues-category-value"),
+    categoryCount: document.querySelector("#quickclues-category-count"),
+    clock: document.querySelector("#quickclues-clock"),
+    time: document.querySelector("#quickclues-time"),
+    clockLabel: document.querySelector("#quickclues-clock-label"),
+    roundLabel: document.querySelector("#quickclues-round-label"),
+    word: document.querySelector("#quickclues-word"),
+    roundScore: document.querySelector("#quickclues-round-score"),
+    correct: document.querySelector("#quickclues-correct"),
+    skip: document.querySelector("#quickclues-skip"),
+    end: document.querySelector("#quickclues-end"),
+    status: document.querySelector("#quickclues-status"),
+    scoreDown: document.querySelector("#quickclues-score-down"),
+    scoreUp: document.querySelector("#quickclues-score-up"),
+    reset: document.querySelector("#quickclues-reset")
+  };
+  const state = {
+    activeTeam: 0,
+    categoryIndex: 0,
+    scores: [0, 0],
+    roundScore: 0,
+    running: false,
+    endAt: 0,
+    timerId: 0,
+    routeActive: false,
+    loadToken: 0
+  };
+  const wordCache = new Map();
+  const decks = new Map();
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      if (Array.isArray(saved.scores) && saved.scores.length === 2) {
+        state.scores = saved.scores.map((score) => Math.max(0, Number(score) || 0));
+      }
+      if (saved.activeTeam === 0 || saved.activeTeam === 1) {
+        state.activeTeam = saved.activeTeam;
+      }
+      if (Number.isInteger(saved.categoryIndex)) {
+        state.categoryIndex = ((saved.categoryIndex % categories.length) + categories.length) % categories.length;
+      }
+    } catch {
+      // Start fresh if saved game data is unavailable.
+    }
+  }
+
+  function saveState() {
+    localStorage.setItem(storageKey, JSON.stringify({
+      scores: state.scores,
+      activeTeam: state.activeTeam,
+      categoryIndex: state.categoryIndex
+    }));
+  }
+
+  function shuffle(values) {
+    const copy = [...values];
+    for (let index = copy.length - 1; index > 0; index -= 1) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [copy[index], copy[swapIndex]] = [copy[swapIndex], copy[index]];
+    }
+    return copy;
+  }
+
+  async function getWords(category) {
+    if (wordCache.has(category.id)) {
+      return wordCache.get(category.id);
+    }
+    let words;
+    if (category.id === "famousPeople") {
+      const response = await fetch("./data/celebrities.json");
+      if (!response.ok) throw new Error("Celebrity deck could not be loaded.");
+      const data = await response.json();
+      words = data.celebrities.slice(0, 300).map((person) => person.name);
+    } else {
+      words = quickCluesWords[category.id];
+    }
+    wordCache.set(category.id, words);
+    return words;
+  }
+
+  function renderScoreboard() {
+    elements.scoreValues.forEach((element, index) => {
+      element.textContent = state.scores[index];
+      elements.teamButtons[index].classList.toggle("active", state.activeTeam === index);
+      elements.teamButtons[index].setAttribute("aria-pressed", String(state.activeTeam === index));
+      elements.teamButtons[index].disabled = state.running;
+    });
+    elements.clockLabel.textContent = state.running
+      ? `Team ${state.activeTeam + 1}`
+      : `Start Team ${state.activeTeam + 1}`;
+  }
+
+  async function renderCategory() {
+    const token = ++state.loadToken;
+    const category = categories[state.categoryIndex];
+    elements.categoryValue.textContent = category.label;
+    elements.categoryCount.textContent = "Loading clues";
+    try {
+      const words = await getWords(category);
+      if (token !== state.loadToken) return;
+      elements.categoryCount.textContent = `${words.length} clues`;
+      if (!state.running) elements.word.textContent = category.label;
+      elements.clock.disabled = false;
+    } catch {
+      if (token !== state.loadToken) return;
+      elements.categoryCount.textContent = "Deck unavailable";
+      elements.status.textContent = "This clue deck could not be loaded. Try another category.";
+      elements.clock.disabled = true;
+    }
+  }
+
+  function setCategory(offset) {
+    if (state.running) return;
+    state.categoryIndex = (state.categoryIndex + offset + categories.length) % categories.length;
+    saveState();
+    renderCategory();
+  }
+
+  async function drawWord() {
+    const category = categories[state.categoryIndex];
+    const words = await getWords(category);
+    let deck = decks.get(category.id);
+    if (!deck?.length) {
+      deck = shuffle(words);
+      decks.set(category.id, deck);
+    }
+    elements.word.textContent = deck.pop();
+  }
+
+  function formatTime(seconds) {
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+  }
+
+  function renderRoundScore() {
+    const noun = state.roundScore === 1 ? "point" : "points";
+    elements.roundScore.textContent = `${state.roundScore} ${noun} this round`;
+  }
+
+  function updateTimer() {
+    const millisecondsLeft = Math.max(0, state.endAt - Date.now());
+    const secondsLeft = Math.ceil(millisecondsLeft / 1000);
+    elements.time.textContent = formatTime(secondsLeft);
+    elements.clock.style.setProperty("--clock-progress", `${(millisecondsLeft / (roundSeconds * 1000)) * 360}deg`);
+    if (millisecondsLeft <= 0) {
+      finishRound(false);
+    }
+  }
+
+  function setRoundControls(running) {
+    elements.correct.disabled = !running;
+    elements.skip.disabled = !running;
+    elements.end.disabled = !running;
+    elements.clock.disabled = running;
+    elements.previousCategory.disabled = running;
+    elements.nextCategory.disabled = running;
+    elements.scoreDown.disabled = running;
+    elements.scoreUp.disabled = running;
+    elements.reset.disabled = running;
+  }
+
+  async function startRound() {
+    if (state.running) return;
+    try {
+      await getWords(categories[state.categoryIndex]);
+    } catch {
+      elements.status.textContent = "This clue deck could not be loaded. Try another category.";
+      return;
+    }
+    state.running = true;
+    state.roundScore = 0;
+    state.endAt = Date.now() + roundSeconds * 1000;
+    elements.roundLabel.textContent = `Team ${state.activeTeam + 1}`;
+    elements.status.textContent = "Describe the clue without saying it. Pass the phone after the round.";
+    renderRoundScore();
+    setRoundControls(true);
+    renderScoreboard();
+    document.body.classList.add("quickclues-playing");
+    view.scrollIntoView({ block: "start" });
+    await drawWord();
+    updateTimer();
+    state.timerId = window.setInterval(updateTimer, 200);
+  }
+
+  async function advanceWord(correct) {
+    if (!state.running) return;
+    if (correct) {
+      state.scores[state.activeTeam] += 1;
+      state.roundScore += 1;
+      saveState();
+      renderScoreboard();
+      renderRoundScore();
+    }
+    await drawWord();
+  }
+
+  function finishRound(endedEarly) {
+    if (!state.running) return;
+    window.clearInterval(state.timerId);
+    state.running = false;
+    state.timerId = 0;
+    document.body.classList.remove("quickclues-playing");
+    elements.time.textContent = "1:00";
+    elements.clock.style.setProperty("--clock-progress", "360deg");
+    elements.roundLabel.textContent = endedEarly ? "Round ended" : "Time";
+    elements.word.textContent = `${state.roundScore} correct`;
+    elements.status.textContent = `Team ${state.activeTeam + 1} scored ${state.roundScore}. Team ${state.activeTeam === 0 ? 2 : 1} is next.`;
+    if (!endedEarly && navigator.vibrate) navigator.vibrate([180, 80, 180]);
+    state.activeTeam = state.activeTeam === 0 ? 1 : 0;
+    saveState();
+    setRoundControls(false);
+    renderScoreboard();
+  }
+
+  function selectTeam(index) {
+    if (state.running) return;
+    state.activeTeam = index;
+    saveState();
+    renderScoreboard();
+    elements.status.textContent = `Team ${index + 1} will play next.`;
+  }
+
+  function adjustScore(change) {
+    if (state.running) return;
+    state.scores[state.activeTeam] = Math.max(0, state.scores[state.activeTeam] + change);
+    saveState();
+    renderScoreboard();
+  }
+
+  function resetScores() {
+    if (state.running || !window.confirm("Reset both Quick Clues team scores?")) return;
+    state.scores = [0, 0];
+    state.roundScore = 0;
+    saveState();
+    renderScoreboard();
+    renderRoundScore();
+    elements.status.textContent = "Both team scores are back to zero.";
+  }
+
+  elements.previousCategory.addEventListener("click", () => setCategory(-1));
+  elements.nextCategory.addEventListener("click", () => setCategory(1));
+  elements.teamButtons.forEach((button, index) => button.addEventListener("click", () => selectTeam(index)));
+  elements.clock.addEventListener("click", startRound);
+  elements.correct.addEventListener("click", () => advanceWord(true));
+  elements.skip.addEventListener("click", () => advanceWord(false));
+  elements.end.addEventListener("click", () => finishRound(true));
+  elements.scoreDown.addEventListener("click", () => adjustScore(-1));
+  elements.scoreUp.addEventListener("click", () => adjustScore(1));
+  elements.reset.addEventListener("click", resetScores);
+
+  document.addEventListener("keydown", (event) => {
+    if (!state.routeActive) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable)) return;
+    const key = event.key.toLowerCase();
+    const isButtonActivation = target instanceof HTMLElement
+      && target.closest("button")
+      && (event.key === " " || event.key === "Enter");
+    if (isButtonActivation) return;
+
+    if (state.running) {
+      if (key === "g") {
+        event.preventDefault();
+        advanceWord(true);
+      } else if (key === "s") {
+        event.preventDefault();
+        advanceWord(false);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        finishRound(true);
+      }
+      return;
+    }
+
+    if (event.code === "Space") {
+      event.preventDefault();
+      startRound();
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      setCategory(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      setCategory(1);
+    } else if (key === "1" || key === "2") {
+      selectTeam(Number(key) - 1);
+    } else if (key === "+" || key === "=") {
+      adjustScore(1);
+    } else if (key === "-") {
+      adjustScore(-1);
+    } else if (key === "r") {
+      resetScores();
+    }
+  });
+
+  loadState();
+  renderScoreboard();
+  renderRoundScore();
+  renderCategory();
+  setRoundControls(false);
+
+  return {
+    setRouteActive(active) {
+      state.routeActive = active;
+      if (!active && state.running) finishRound(true);
     }
   };
 })();

@@ -8,6 +8,7 @@ A static personal homepage and app hub built for GitHub Pages.
 - **FaceCards**: spaced celebrity-face practice with 1,000 locally hosted Wikimedia portraits.
 - **Tasha Trivia**: a shared birthday quiz backed by Google Apps Script.
 - **Eco Lab**: a tunable predator, herbivore, and plant simulation.
+- **Quick Clues**: a phone-friendly one-minute word game with five large clue decks and two-team scoring.
 - **Star Hopper**: an original retro platform game.
 - **Block Stack**: a simple Tetris-style canvas game.
 
