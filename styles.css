@@ -2195,7 +2195,7 @@ a:focus-visible {
 
 .quickclues-team {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 12px;
   min-width: 140px;
   min-height: 72px;
@@ -2226,12 +2226,6 @@ a:focus-visible {
   grid-row: 1 / span 2;
   color: var(--ink);
   font-size: 2rem;
-}
-
-.quickclues-team kbd {
-  grid-column: 3;
-  grid-row: 1 / span 2;
-  justify-self: start;
 }
 
 .quickclues-team:hover,
@@ -2355,11 +2349,6 @@ a:focus-visible {
   font-weight: 800;
 }
 
-.quickclues-clock kbd {
-  width: max-content;
-  margin: 12px auto 0;
-}
-
 .quickclues-word-card {
   grid-area: word;
   display: grid;
@@ -2386,8 +2375,6 @@ a:focus-visible {
 .quickclues-actions {
   grid-area: actions;
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
-  gap: 10px;
 }
 
 .quickclues-actions .button {
@@ -2404,8 +2391,64 @@ a:focus-visible {
   background: var(--quickclues-mint);
 }
 
-.quickclues-actions .ghost {
-  background: transparent;
+.quickclues-close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: max(8px, env(safe-area-inset-right));
+  width: 44px;
+  padding: 0;
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.quickclues-close[hidden] {
+  display: none;
+}
+
+body.quickclues-playing {
+  overflow: hidden;
+}
+
+body.quickclues-playing #quickclues-view.active-view {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+    max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+}
+
+body.quickclues-playing .quickclues-category,
+body.quickclues-playing .quickclues-footer {
+  display: none;
+}
+
+body.quickclues-playing .quickclues-header {
+  flex: none;
+  padding: 0 54px 8px 0;
+}
+
+body.quickclues-playing .quickclues-header h1 {
+  font-size: 1.5rem;
+}
+
+body.quickclues-playing .quickclues-header .eyebrow {
+  display: none;
+}
+
+body.quickclues-playing .quickclues-game {
+  flex: 1 0 auto;
+}
+
+body.quickclues-playing .quickclues-stage {
+  min-height: 0;
 }
 
 .quickclues-footer {
@@ -2834,11 +2877,6 @@ a:focus-visible {
     font-size: 0.62rem;
   }
 
-  .quickclues-team kbd {
-    min-width: 18px;
-    padding-inline: 4px;
-  }
-
   .quickclues-category {
     grid-template-columns: 92px minmax(0, 1fr) 92px;
     gap: 6px;
@@ -2896,62 +2934,18 @@ a:focus-visible {
     flex-direction: column;
   }
 
-  .quickclues-score-tools {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
   .quickclues-score-tools .button {
     min-width: 0;
     padding-inline: 5px;
     font-size: 0.75rem;
   }
 
-  body.quickclues-playing {
-    overflow: hidden;
-    overscroll-behavior: none;
-  }
-
-  body.quickclues-playing .app-shell {
-    width: min(100% - 12px, 480px);
-    height: 100svh;
-    overflow: hidden;
-    padding: 4px 0;
-  }
-
-  body.quickclues-playing .topbar,
-  body.quickclues-playing .quickclues-category,
-  body.quickclues-playing .quickclues-footer {
-    display: none;
-  }
-
-  body.quickclues-playing #quickclues-view.active-view {
-    display: flex;
-    height: 100svh;
-    min-height: 0;
-    flex-direction: column;
-  }
-
-  body.quickclues-playing .quickclues-header {
-    flex: 0 0 auto;
-  }
-
-  body.quickclues-playing .quickclues-game,
-  body.quickclues-playing .quickclues-stage {
-    flex: 1 1 auto;
-    min-height: 0;
-  }
-
-  body.quickclues-playing .quickclues-game {
-    display: flex;
-  }
-
-  body.quickclues-playing .quickclues-stage {
-    width: 100%;
+  body.quickclues-playing .quickclues-header > div:first-child {
+    flex-basis: 80px;
   }
 
   body.quickclues-playing .quickclues-clock {
-    width: min(34svh, 190px);
+    width: clamp(124px, 34svh, 190px);
   }
 
   body.quickclues-playing .quickclues-word-card {

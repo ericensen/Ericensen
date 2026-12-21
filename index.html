@@ -536,17 +536,15 @@
               <h1 id="quickclues-title">Katch Fraze</h1>
             </div>
             <div class="quickclues-scoreboard" aria-label="Team scores">
-              <button id="quickclues-team-one" class="quickclues-team" type="button" aria-label="Add one point to Team 1, keyboard shortcut 1">
+              <button id="quickclues-team-one" class="quickclues-team" type="button" aria-label="Add one point to Team 1">
                 <span>Team 1</span>
                 <strong id="quickclues-score-one">0</strong>
                 <small>Add point</small>
-                <kbd>1</kbd>
               </button>
-              <button id="quickclues-team-two" class="quickclues-team" type="button" aria-label="Add one point to Team 2, keyboard shortcut 2">
+              <button id="quickclues-team-two" class="quickclues-team" type="button" aria-label="Add one point to Team 2">
                 <span>Team 2</span>
                 <strong id="quickclues-score-two">0</strong>
                 <small>Add point</small>
-                <kbd>2</kbd>
               </button>
             </div>
           </div>
@@ -554,7 +552,7 @@
           <div class="quickclues-game">
             <section class="quickclues-category" aria-labelledby="quickclues-category-label">
               <button id="quickclues-category-previous" class="button quiet" type="button">
-                Previous <kbd>←</kbd>
+                Previous
               </button>
               <div class="quickclues-category-name">
                 <span id="quickclues-category-label">Category</span>
@@ -562,20 +560,19 @@
                 <small id="quickclues-category-count">200 clues</small>
               </div>
               <button id="quickclues-category-next" class="button quiet" type="button">
-                Next <kbd>→</kbd>
+                Next
               </button>
             </section>
 
             <section class="quickclues-stage">
-              <button id="quickclues-clock" class="quickclues-clock" type="button" aria-label="Start a 60 second round, keyboard shortcut Space">
+              <button id="quickclues-clock" class="quickclues-clock" type="button" aria-label="Start a 90-second round">
                 <svg class="quickclues-clock-ring" viewBox="0 0 120 120" aria-hidden="true">
                   <circle class="quickclues-clock-track" cx="60" cy="60" r="54" pathLength="100"></circle>
                   <circle id="quickclues-clock-progress" class="quickclues-clock-progress" cx="60" cy="60" r="54" pathLength="100"></circle>
                 </svg>
                 <span class="quickclues-clock-content">
-                  <span id="quickclues-time">1:00</span>
+                  <span id="quickclues-time">1:30</span>
                   <small id="quickclues-clock-label">Start round</small>
-                  <kbd>Space</kbd>
                 </span>
               </button>
 
@@ -587,10 +584,7 @@
 
               <div class="quickclues-actions">
                 <button id="quickclues-next-word" class="button quickclues-next-word" type="button" disabled>
-                  Next word <kbd>N</kbd>
-                </button>
-                <button id="quickclues-end" class="button ghost" type="button" aria-label="End round, keyboard shortcut Escape" disabled>
-                  End <kbd>Esc</kbd>
+                  Next word
                 </button>
               </div>
             </section>
@@ -599,11 +593,12 @@
               <p id="quickclues-status" role="status">Choose a category, then start the clock.</p>
               <div class="quickclues-score-tools" aria-label="Game controls">
                 <button id="quickclues-reset" class="button ghost danger" type="button">
-                  Reset <kbd>R</kbd>
+                  Reset
                 </button>
               </div>
             </footer>
           </div>
+          <button id="quickclues-close" class="quickclues-close button quiet" type="button" aria-label="End round and exit fullscreen" title="End round" hidden>&times;</button>
         </section>
 
         <section id="starhopper-view" class="view game-view starhopper-view" aria-labelledby="starhopper-title">

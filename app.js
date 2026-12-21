@@ -58,7 +58,7 @@ const appRegistry = [
     id: "quickclues",
     title: "Katch Fraze",
     kicker: "Team word game",
-    description: "Race a one-minute clock across five clue decks with two-team scoring.",
+    description: "Race a 90-second clock across five clue decks with two-team scoring.",
     accent: "gold"
   },
   {
@@ -2234,7 +2234,7 @@ const ecosystemLab = (() => {
 const quickClues = (() => {
   const view = document.querySelector("#quickclues-view");
   const storageKey = "ericensen-quickclues-v1";
-  const roundSeconds = 60;
+  const roundSeconds = 90;
   const categories = [
     { id: "food", label: "Food" },
     { id: "famousPeople", label: "Famous people" },
@@ -2263,7 +2263,7 @@ const quickClues = (() => {
     word: document.querySelector("#quickclues-word"),
     roundScore: document.querySelector("#quickclues-round-score"),
     nextWord: document.querySelector("#quickclues-next-word"),
-    end: document.querySelector("#quickclues-end"),
+    close: document.querySelector("#quickclues-close"),
     status: document.querySelector("#quickclues-status"),
     reset: document.querySelector("#quickclues-reset")
   };
@@ -2274,11 +2274,13 @@ const quickClues = (() => {
     running: false,
     endAt: 0,
     timerId: 0,
-    routeActive: false,
+    nextBeepAt: 0,
+    nativeFullscreen: false,
     loadToken: 0
   };
   const wordCache = new Map();
   const decks = new Map();
+  let audioContext;
 
   function loadState() {
     try {
@@ -2339,6 +2341,7 @@ const quickClues = (() => {
     const category = categories[state.categoryIndex];
     elements.categoryValue.textContent = category.label;
     elements.categoryCount.textContent = "Loading clues";
+    elements.clock.disabled = true;
     try {
       const words = await getWords(category);
       if (token !== state.loadToken) return;
@@ -2360,9 +2363,9 @@ const quickClues = (() => {
     renderCategory();
   }
 
-  async function drawWord() {
+  function drawWord() {
     const category = categories[state.categoryIndex];
-    const words = await getWords(category);
+    const words = wordCache.get(category.id);
     let deck = decks.get(category.id);
     if (!deck?.length) {
       deck = shuffle(words);
@@ -2380,54 +2383,91 @@ const quickClues = (() => {
     elements.roundScore.textContent = `${state.wordsShown} ${noun} shown`;
   }
 
+  function enableAudio() {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!Audio) return;
+      audioContext ||= new Audio();
+      if (audioContext.state !== "running") audioContext.resume().catch(() => {});
+    } catch {
+      // Silent play is available when the browser blocks audio.
+    }
+  }
+
+  function playTimerSound(buzz = false) {
+    if (audioContext?.state !== "running") return;
+    const start = audioContext.currentTime;
+    const end = start + (buzz ? 0.55 : 0.075);
+    const tone = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+    tone.type = buzz ? "sawtooth" : "sine";
+    tone.frequency.value = buzz ? 145 : 880;
+    volume.gain.setValueAtTime(0, start);
+    volume.gain.linearRampToValueAtTime(buzz ? 0.12 : 0.2, start + 0.012);
+    volume.gain.exponentialRampToValueAtTime(0.001, end);
+    tone.connect(volume).connect(audioContext.destination);
+    tone.onended = () => {
+      tone.disconnect();
+      volume.disconnect();
+    };
+    tone.start(start);
+    tone.stop(end);
+  }
+
   function updateTimer() {
-    const millisecondsLeft = Math.max(0, state.endAt - Date.now());
+    const now = performance.now();
+    const millisecondsLeft = Math.max(0, state.endAt - now);
     const secondsLeft = Math.ceil(millisecondsLeft / 1000);
     elements.time.textContent = formatTime(secondsLeft);
     const elapsedRatio = 1 - millisecondsLeft / (roundSeconds * 1000);
     elements.clockProgress.style.strokeDashoffset = String(Math.max(0, Math.min(100, elapsedRatio * 100)));
     if (millisecondsLeft <= 0) {
       finishRound(false);
+    } else if (now >= state.nextBeepAt) {
+      playTimerSound();
+      state.nextBeepAt = now + 160 + 1840 * (1 - elapsedRatio) ** 1.5;
     }
   }
 
   function setRoundControls(running) {
     elements.nextWord.disabled = !running;
-    elements.end.disabled = !running;
+    elements.close.hidden = !running;
     elements.clock.disabled = running;
     elements.previousCategory.disabled = running;
     elements.nextCategory.disabled = running;
     elements.reset.disabled = running;
   }
 
-  async function startRound() {
-    if (state.running) return;
-    try {
-      await getWords(categories[state.categoryIndex]);
-    } catch {
-      elements.status.textContent = "This clue deck could not be loaded. Try another category.";
-      return;
-    }
+  function startRound() {
+    if (state.running || !wordCache.get(categories[state.categoryIndex].id)?.length) return;
+    enableAudio();
     state.running = true;
-    state.wordsShown = 0;
-    state.endAt = Date.now() + roundSeconds * 1000;
+    state.wordsShown = 1;
+    state.nextBeepAt = performance.now() + 500;
+    state.endAt = performance.now() + roundSeconds * 1000;
     elements.roundLabel.textContent = "Round in progress";
-    elements.status.textContent = "Describe the phrase without saying it. Use Next Word whenever you are ready.";
     renderWordsShown();
     setRoundControls(true);
     renderScoreboard();
     document.body.classList.add("quickclues-playing");
-    view.scrollIntoView({ block: "start" });
-    await drawWord();
-    state.wordsShown = 1;
-    renderWordsShown();
+    view.requestFullscreen?.({ navigationUI: "hide" }).then(() => {
+      if (!state.running && document.fullscreenElement === view) {
+        return document.exitFullscreen();
+      }
+    }).catch(() => {});
+    drawWord();
     updateTimer();
-    state.timerId = window.setInterval(updateTimer, 200);
+    state.timerId = window.setInterval(updateTimer, 50);
+    elements.nextWord.focus({ preventScroll: true });
   }
 
-  async function advanceWord() {
+  function advanceWord() {
     if (!state.running) return;
-    await drawWord();
+    if (performance.now() >= state.endAt) {
+      finishRound(false);
+      return;
+    }
+    drawWord();
     state.wordsShown += 1;
     renderWordsShown();
   }
@@ -2438,12 +2478,16 @@ const quickClues = (() => {
     state.running = false;
     state.timerId = 0;
     document.body.classList.remove("quickclues-playing");
-    elements.time.textContent = "1:00";
+    elements.time.textContent = formatTime(roundSeconds);
     elements.clockProgress.style.strokeDashoffset = "0";
     elements.roundLabel.textContent = endedEarly ? "Round ended" : "Time";
     elements.word.textContent = `${state.wordsShown} words shown`;
     elements.status.textContent = "Round over. Add team points manually, then start another round.";
-    if (!endedEarly && navigator.vibrate) navigator.vibrate([180, 80, 180]);
+    if (!endedEarly) {
+      playTimerSound(true);
+      navigator.vibrate?.([180, 80, 180]);
+    }
+    if (document.fullscreenElement === view) document.exitFullscreen().catch(() => {});
     setRoundControls(false);
     renderScoreboard();
   }
@@ -2470,58 +2514,26 @@ const quickClues = (() => {
   elements.teamButtons.forEach((button, index) => button.addEventListener("click", () => addPoint(index)));
   elements.clock.addEventListener("click", startRound);
   elements.nextWord.addEventListener("click", advanceWord);
-  elements.end.addEventListener("click", () => finishRound(true));
+  elements.close.addEventListener("click", () => {
+    finishRound(true);
+    elements.clock.focus({ preventScroll: true });
+  });
   elements.reset.addEventListener("click", resetScores);
 
-  document.addEventListener("keydown", (event) => {
-    if (!state.routeActive) return;
-    const target = event.target;
-    if (target instanceof HTMLElement && (target.matches("input, textarea, select") || target.isContentEditable)) return;
-    const key = event.key.toLowerCase();
-    const isButtonActivation = target instanceof HTMLElement
-      && target.closest("button")
-      && (event.key === " " || event.key === "Enter");
-    if (isButtonActivation) return;
-
-    if (state.running) {
-      if (key === "n") {
-        event.preventDefault();
-        advanceWord();
-      } else if (key === "1" || key === "2") {
-        event.preventDefault();
-        addPoint(Number(key) - 1);
-      } else if (event.key === "Escape") {
-        event.preventDefault();
-        finishRound(true);
-      }
-      return;
-    }
-
-    if (event.code === "Space") {
-      event.preventDefault();
-      startRound();
-    } else if (event.key === "ArrowLeft") {
-      event.preventDefault();
-      setCategory(-1);
-    } else if (event.key === "ArrowRight") {
-      event.preventDefault();
-      setCategory(1);
-    } else if (key === "1" || key === "2") {
-      addPoint(Number(key) - 1);
-    } else if (key === "r") {
-      resetScores();
-    }
+  document.addEventListener("fullscreenchange", () => {
+    const wasFullscreen = state.nativeFullscreen;
+    state.nativeFullscreen = document.fullscreenElement === view;
+    if (wasFullscreen && !state.nativeFullscreen) finishRound(true);
   });
 
   loadState();
   renderScoreboard();
   renderWordsShown();
-  renderCategory();
   setRoundControls(false);
+  renderCategory();
 
   return {
     setRouteActive(active) {
-      state.routeActive = active;
       if (!active && state.running) finishRound(true);
     }
   };
