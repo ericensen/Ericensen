@@ -20,4 +20,4 @@ for (const [category, words] of Object.entries(quickCluesWords)) {
 const celebrityData = JSON.parse(await readFile(new URL("../data/celebrities.json", import.meta.url), "utf8"));
 assert.ok(celebrityData.celebrities.length >= 300, "famous people should contain at least 300 clues");
 
-console.log("Quick Clues word tests passed.");
+console.log("Katch Fraze word tests passed.");

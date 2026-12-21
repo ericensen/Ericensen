@@ -56,7 +56,7 @@ const appRegistry = [
   },
   {
     id: "quickclues",
-    title: "Quick Clues",
+    title: "Katch Fraze",
     kicker: "Team word game",
     description: "Race a one-minute clock across five clue decks with two-team scoring.",
     accent: "gold"
@@ -2256,24 +2256,21 @@ const quickClues = (() => {
     categoryValue: document.querySelector("#quickclues-category-value"),
     categoryCount: document.querySelector("#quickclues-category-count"),
     clock: document.querySelector("#quickclues-clock"),
+    clockProgress: document.querySelector("#quickclues-clock-progress"),
     time: document.querySelector("#quickclues-time"),
     clockLabel: document.querySelector("#quickclues-clock-label"),
     roundLabel: document.querySelector("#quickclues-round-label"),
     word: document.querySelector("#quickclues-word"),
     roundScore: document.querySelector("#quickclues-round-score"),
-    correct: document.querySelector("#quickclues-correct"),
-    skip: document.querySelector("#quickclues-skip"),
+    nextWord: document.querySelector("#quickclues-next-word"),
     end: document.querySelector("#quickclues-end"),
     status: document.querySelector("#quickclues-status"),
-    scoreDown: document.querySelector("#quickclues-score-down"),
-    scoreUp: document.querySelector("#quickclues-score-up"),
     reset: document.querySelector("#quickclues-reset")
   };
   const state = {
-    activeTeam: 0,
     categoryIndex: 0,
     scores: [0, 0],
-    roundScore: 0,
+    wordsShown: 0,
     running: false,
     endAt: 0,
     timerId: 0,
@@ -2289,9 +2286,6 @@ const quickClues = (() => {
       if (Array.isArray(saved.scores) && saved.scores.length === 2) {
         state.scores = saved.scores.map((score) => Math.max(0, Number(score) || 0));
       }
-      if (saved.activeTeam === 0 || saved.activeTeam === 1) {
-        state.activeTeam = saved.activeTeam;
-      }
       if (Number.isInteger(saved.categoryIndex)) {
         state.categoryIndex = ((saved.categoryIndex % categories.length) + categories.length) % categories.length;
       }
@@ -2303,7 +2297,6 @@ const quickClues = (() => {
   function saveState() {
     localStorage.setItem(storageKey, JSON.stringify({
       scores: state.scores,
-      activeTeam: state.activeTeam,
       categoryIndex: state.categoryIndex
     }));
   }
@@ -2337,13 +2330,8 @@ const quickClues = (() => {
   function renderScoreboard() {
     elements.scoreValues.forEach((element, index) => {
       element.textContent = state.scores[index];
-      elements.teamButtons[index].classList.toggle("active", state.activeTeam === index);
-      elements.teamButtons[index].setAttribute("aria-pressed", String(state.activeTeam === index));
-      elements.teamButtons[index].disabled = state.running;
     });
-    elements.clockLabel.textContent = state.running
-      ? `Team ${state.activeTeam + 1}`
-      : `Start Team ${state.activeTeam + 1}`;
+    elements.clockLabel.textContent = state.running ? "Time left" : "Start round";
   }
 
   async function renderCategory() {
@@ -2387,30 +2375,28 @@ const quickClues = (() => {
     return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
   }
 
-  function renderRoundScore() {
-    const noun = state.roundScore === 1 ? "point" : "points";
-    elements.roundScore.textContent = `${state.roundScore} ${noun} this round`;
+  function renderWordsShown() {
+    const noun = state.wordsShown === 1 ? "word" : "words";
+    elements.roundScore.textContent = `${state.wordsShown} ${noun} shown`;
   }
 
   function updateTimer() {
     const millisecondsLeft = Math.max(0, state.endAt - Date.now());
     const secondsLeft = Math.ceil(millisecondsLeft / 1000);
     elements.time.textContent = formatTime(secondsLeft);
-    elements.clock.style.setProperty("--clock-progress", `${(millisecondsLeft / (roundSeconds * 1000)) * 360}deg`);
+    const elapsedRatio = 1 - millisecondsLeft / (roundSeconds * 1000);
+    elements.clockProgress.style.strokeDashoffset = String(Math.max(0, Math.min(100, elapsedRatio * 100)));
     if (millisecondsLeft <= 0) {
       finishRound(false);
     }
   }
 
   function setRoundControls(running) {
-    elements.correct.disabled = !running;
-    elements.skip.disabled = !running;
+    elements.nextWord.disabled = !running;
     elements.end.disabled = !running;
     elements.clock.disabled = running;
     elements.previousCategory.disabled = running;
     elements.nextCategory.disabled = running;
-    elements.scoreDown.disabled = running;
-    elements.scoreUp.disabled = running;
     elements.reset.disabled = running;
   }
 
@@ -2423,30 +2409,27 @@ const quickClues = (() => {
       return;
     }
     state.running = true;
-    state.roundScore = 0;
+    state.wordsShown = 0;
     state.endAt = Date.now() + roundSeconds * 1000;
-    elements.roundLabel.textContent = `Team ${state.activeTeam + 1}`;
-    elements.status.textContent = "Describe the clue without saying it. Pass the phone after the round.";
-    renderRoundScore();
+    elements.roundLabel.textContent = "Round in progress";
+    elements.status.textContent = "Describe the phrase without saying it. Use Next Word whenever you are ready.";
+    renderWordsShown();
     setRoundControls(true);
     renderScoreboard();
     document.body.classList.add("quickclues-playing");
     view.scrollIntoView({ block: "start" });
     await drawWord();
+    state.wordsShown = 1;
+    renderWordsShown();
     updateTimer();
     state.timerId = window.setInterval(updateTimer, 200);
   }
 
-  async function advanceWord(correct) {
+  async function advanceWord() {
     if (!state.running) return;
-    if (correct) {
-      state.scores[state.activeTeam] += 1;
-      state.roundScore += 1;
-      saveState();
-      renderScoreboard();
-      renderRoundScore();
-    }
     await drawWord();
+    state.wordsShown += 1;
+    renderWordsShown();
   }
 
   function finishRound(endedEarly) {
@@ -2456,51 +2439,38 @@ const quickClues = (() => {
     state.timerId = 0;
     document.body.classList.remove("quickclues-playing");
     elements.time.textContent = "1:00";
-    elements.clock.style.setProperty("--clock-progress", "360deg");
+    elements.clockProgress.style.strokeDashoffset = "0";
     elements.roundLabel.textContent = endedEarly ? "Round ended" : "Time";
-    elements.word.textContent = `${state.roundScore} correct`;
-    elements.status.textContent = `Team ${state.activeTeam + 1} scored ${state.roundScore}. Team ${state.activeTeam === 0 ? 2 : 1} is next.`;
+    elements.word.textContent = `${state.wordsShown} words shown`;
+    elements.status.textContent = "Round over. Add team points manually, then start another round.";
     if (!endedEarly && navigator.vibrate) navigator.vibrate([180, 80, 180]);
-    state.activeTeam = state.activeTeam === 0 ? 1 : 0;
-    saveState();
     setRoundControls(false);
     renderScoreboard();
   }
 
-  function selectTeam(index) {
-    if (state.running) return;
-    state.activeTeam = index;
+  function addPoint(index) {
+    state.scores[index] += 1;
     saveState();
     renderScoreboard();
-    elements.status.textContent = `Team ${index + 1} will play next.`;
-  }
-
-  function adjustScore(change) {
-    if (state.running) return;
-    state.scores[state.activeTeam] = Math.max(0, state.scores[state.activeTeam] + change);
-    saveState();
-    renderScoreboard();
+    elements.status.textContent = `Point added to Team ${index + 1}.`;
   }
 
   function resetScores() {
-    if (state.running || !window.confirm("Reset both Quick Clues team scores?")) return;
+    if (state.running || !window.confirm("Reset both Katch Fraze team scores?")) return;
     state.scores = [0, 0];
-    state.roundScore = 0;
+    state.wordsShown = 0;
     saveState();
     renderScoreboard();
-    renderRoundScore();
+    renderWordsShown();
     elements.status.textContent = "Both team scores are back to zero.";
   }
 
   elements.previousCategory.addEventListener("click", () => setCategory(-1));
   elements.nextCategory.addEventListener("click", () => setCategory(1));
-  elements.teamButtons.forEach((button, index) => button.addEventListener("click", () => selectTeam(index)));
+  elements.teamButtons.forEach((button, index) => button.addEventListener("click", () => addPoint(index)));
   elements.clock.addEventListener("click", startRound);
-  elements.correct.addEventListener("click", () => advanceWord(true));
-  elements.skip.addEventListener("click", () => advanceWord(false));
+  elements.nextWord.addEventListener("click", advanceWord);
   elements.end.addEventListener("click", () => finishRound(true));
-  elements.scoreDown.addEventListener("click", () => adjustScore(-1));
-  elements.scoreUp.addEventListener("click", () => adjustScore(1));
   elements.reset.addEventListener("click", resetScores);
 
   document.addEventListener("keydown", (event) => {
@@ -2514,12 +2484,12 @@ const quickClues = (() => {
     if (isButtonActivation) return;
 
     if (state.running) {
-      if (key === "g") {
+      if (key === "n") {
         event.preventDefault();
-        advanceWord(true);
-      } else if (key === "s") {
+        advanceWord();
+      } else if (key === "1" || key === "2") {
         event.preventDefault();
-        advanceWord(false);
+        addPoint(Number(key) - 1);
       } else if (event.key === "Escape") {
         event.preventDefault();
         finishRound(true);
@@ -2537,11 +2507,7 @@ const quickClues = (() => {
       event.preventDefault();
       setCategory(1);
     } else if (key === "1" || key === "2") {
-      selectTeam(Number(key) - 1);
-    } else if (key === "+" || key === "=") {
-      adjustScore(1);
-    } else if (key === "-") {
-      adjustScore(-1);
+      addPoint(Number(key) - 1);
     } else if (key === "r") {
       resetScores();
     }
@@ -2549,7 +2515,7 @@ const quickClues = (() => {
 
   loadState();
   renderScoreboard();
-  renderRoundScore();
+  renderWordsShown();
   renderCategory();
   setRoundControls(false);
 

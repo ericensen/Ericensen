@@ -6,7 +6,7 @@
     <title>Ericensen Home</title>
     <meta
       name="description"
-      content="A personal homepage and app hub for Ericensen, with FaceCards, NameHat, Quick Clues, Tasha Trivia, Eco Lab, Star Hopper, and a simple block stacking game."
+      content="A personal homepage and app hub for Ericensen, with FaceCards, NameHat, Katch Fraze, Tasha Trivia, Eco Lab, Star Hopper, and a simple block stacking game."
     >
     <meta name="theme-color" content="#f7f5ef">
     <meta property="og:title" content="Ericensen Home">
@@ -30,7 +30,7 @@
           <a href="#facecards" data-nav="facecards">FaceCards</a>
           <a href="#tasha" data-nav="tasha">Tasha</a>
           <a href="#ecosystem" data-nav="ecosystem">Eco</a>
-          <a href="#quickclues" data-nav="quickclues">Quick Clues</a>
+          <a href="#quickclues" data-nav="quickclues">Katch Fraze</a>
           <a href="#starhopper" data-nav="starhopper">Star Hopper</a>
           <a href="#blocks" data-nav="blocks">Blocks</a>
         </nav>
@@ -59,7 +59,7 @@
               <div class="hub-chip chip-four">Eco</div>
               <div class="hub-chip chip-five">Tasha Trivia</div>
               <div class="hub-chip chip-six">FaceCards</div>
-              <div class="hub-chip chip-seven">Quick Clues</div>
+              <div class="hub-chip chip-seven">Katch Fraze</div>
             </div>
           </div>
 
@@ -533,17 +533,19 @@
           <div class="quickclues-header">
             <div>
               <p class="eyebrow">Team word game</p>
-              <h1 id="quickclues-title">Quick Clues</h1>
+              <h1 id="quickclues-title">Katch Fraze</h1>
             </div>
             <div class="quickclues-scoreboard" aria-label="Team scores">
-              <button id="quickclues-team-one" class="quickclues-team active" type="button" aria-pressed="true">
+              <button id="quickclues-team-one" class="quickclues-team" type="button" aria-label="Add one point to Team 1, keyboard shortcut 1">
                 <span>Team 1</span>
                 <strong id="quickclues-score-one">0</strong>
+                <small>Add point</small>
                 <kbd>1</kbd>
               </button>
-              <button id="quickclues-team-two" class="quickclues-team" type="button" aria-pressed="false">
+              <button id="quickclues-team-two" class="quickclues-team" type="button" aria-label="Add one point to Team 2, keyboard shortcut 2">
                 <span>Team 2</span>
                 <strong id="quickclues-score-two">0</strong>
+                <small>Add point</small>
                 <kbd>2</kbd>
               </button>
             </div>
@@ -566,39 +568,36 @@
 
             <section class="quickclues-stage">
               <button id="quickclues-clock" class="quickclues-clock" type="button" aria-label="Start a 60 second round, keyboard shortcut Space">
-                <span id="quickclues-time">1:00</span>
-                <small id="quickclues-clock-label">Start Team 1</small>
-                <kbd>Space</kbd>
+                <svg class="quickclues-clock-ring" viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="quickclues-clock-track" cx="60" cy="60" r="54" pathLength="100"></circle>
+                  <circle id="quickclues-clock-progress" class="quickclues-clock-progress" cx="60" cy="60" r="54" pathLength="100"></circle>
+                </svg>
+                <span class="quickclues-clock-content">
+                  <span id="quickclues-time">1:00</span>
+                  <small id="quickclues-clock-label">Start round</small>
+                  <kbd>Space</kbd>
+                </span>
               </button>
 
               <div class="quickclues-word-card" aria-live="polite">
                 <span id="quickclues-round-label">Ready</span>
                 <strong id="quickclues-word">Choose a category</strong>
-                <small id="quickclues-round-score">0 correct this round</small>
+                <small id="quickclues-round-score">0 words shown</small>
               </div>
 
               <div class="quickclues-actions">
-                <button id="quickclues-correct" class="button quickclues-correct" type="button" disabled>
-                  Got it <kbd>G</kbd>
+                <button id="quickclues-next-word" class="button quickclues-next-word" type="button" disabled>
+                  Next word <kbd>N</kbd>
                 </button>
-                <button id="quickclues-skip" class="button quickclues-skip" type="button" disabled>
-                  Skip <kbd>S</kbd>
-                </button>
-                <button id="quickclues-end" class="button ghost" type="button" disabled>
-                  End round <kbd>Esc</kbd>
+                <button id="quickclues-end" class="button ghost" type="button" aria-label="End round, keyboard shortcut Escape" disabled>
+                  End <kbd>Esc</kbd>
                 </button>
               </div>
             </section>
 
             <footer class="quickclues-footer">
-              <p id="quickclues-status" role="status">Pick the clue giver, then start the clock.</p>
-              <div class="quickclues-score-tools" aria-label="Score controls">
-                <button id="quickclues-score-down" class="button quiet" type="button" aria-label="Subtract one point from the active team">
-                  Score -1 <kbd>-</kbd>
-                </button>
-                <button id="quickclues-score-up" class="button quiet" type="button" aria-label="Add one point to the active team">
-                  Score +1 <kbd>+</kbd>
-                </button>
+              <p id="quickclues-status" role="status">Choose a category, then start the clock.</p>
+              <div class="quickclues-score-tools" aria-label="Game controls">
                 <button id="quickclues-reset" class="button ghost danger" type="button">
                   Reset <kbd>R</kbd>
                 </button>
