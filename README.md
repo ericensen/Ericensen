@@ -9,6 +9,7 @@ A static personal homepage and app hub built for GitHub Pages.
 - **Tasha Trivia**: a shared birthday quiz backed by Google Apps Script.
 - **Eco Lab**: a tunable predator, herbivore, and plant simulation.
 - **Katch Fraze**: a phone-friendly 90-second word game with five large clue decks and manual two-team scoring.
+- **Bogle**: a randomized five-by-five letter board with 90-second fullscreen rounds.
 - **Star Hopper**: an original retro platform game.
 - **Block Stack**: a simple Tetris-style canvas game.
 

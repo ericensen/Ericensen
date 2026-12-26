@@ -143,6 +143,8 @@ a {
 
 .top-nav {
   display: flex;
+  min-width: 0;
+  overflow-x: auto;
   align-items: center;
   gap: 6px;
   padding: 4px;
@@ -3255,7 +3257,220 @@ body.blocks-fullscreen-active #blocks-view .fullscreen-controls {
   }
 }
 
+.bogle-view {
+  max-width: 660px;
+  margin: 0 auto;
+  padding: 24px 0;
+  --bogle-forest: #164e45;
+  --bogle-cream: #fffdf4;
+  --bogle-alarm-color: #d83c42;
+}
+
+.bogle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+}
+
+.bogle-header h1 {
+  max-width: none;
+  font-size: 2rem;
+}
+
+.bogle-timer {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.bogle-timer span {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.bogle-timer strong {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.bogle-close {
+  width: 44px;
+  min-width: 44px;
+  padding: 0;
+  font-size: 1.75rem;
+}
+
+.bogle-close[hidden] {
+  display: none;
+}
+
+.bogle-play-area {
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  min-width: 0;
+}
+
+.bogle-board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  gap: 5px;
+  padding: 8px;
+  border: 5px solid var(--bogle-forest);
+  border-radius: var(--radius);
+  background: var(--bogle-forest);
+  box-shadow: var(--shadow);
+}
+
+.bogle-letter {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--bogle-cream);
+  box-shadow: inset 0 -4px 0 #dddfd3;
+  color: #173c35;
+  font-size: 2.5rem;
+  font-size: 12cqw;
+  font-weight: 850;
+  line-height: 1;
+  user-select: none;
+}
+
+.bogle-controls {
+  display: grid;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.bogle-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #d5ded7;
+}
+
+.bogle-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--teal);
+  transition: width 100ms linear;
+}
+
+#bogle-shake {
+  min-height: 56px;
+  background: var(--bogle-forest);
+  font-size: 1.25rem;
+}
+
+.bogle-urgent .bogle-timer strong,
+.bogle-urgent .bogle-timer span {
+  color: var(--bogle-alarm-color);
+}
+
+.bogle-urgent .bogle-progress span {
+  background: var(--bogle-alarm-color);
+}
+
+.bogle-alarm .bogle-board {
+  animation: bogle-timeout 500ms linear 2;
+}
+
+@keyframes bogle-timeout {
+  0%, 100% {
+    border-color: var(--bogle-alarm-color);
+    box-shadow: 0 0 0 4px var(--bogle-alarm-color);
+  }
+  50% {
+    border-color: var(--bogle-forest);
+    box-shadow: none;
+  }
+}
+
+body.bogle-playing {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body.bogle-playing #bogle-view.active-view {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  height: 100dvh;
+  padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+  overflow: hidden;
+  background: #eef3eb;
+}
+
+body.bogle-playing .bogle-play-area {
+  container-type: size;
+}
+
+body.bogle-playing .bogle-board {
+  width: min(100cqw, 100cqh);
+  box-shadow: none;
+}
+
+@media (orientation: landscape) and (min-width: 600px) {
+  body.bogle-playing #bogle-view.active-view {
+    grid-template-columns: minmax(0, 1fr) 168px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 14px;
+  }
+
+  body.bogle-playing .bogle-play-area {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+
+  body.bogle-playing .bogle-header {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  body.bogle-playing .bogle-timer {
+    order: 1;
+    width: 100%;
+    margin: 12px 0 0;
+    justify-items: start;
+  }
+
+  body.bogle-playing .bogle-timer strong {
+    font-size: 2.6rem;
+  }
+
+  body.bogle-playing .bogle-controls {
+    grid-column: 2;
+    grid-row: 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .bogle-alarm .bogle-board {
+    animation: none;
+    border-color: var(--bogle-alarm-color);
+    box-shadow: 0 0 0 4px var(--bogle-alarm-color);
+  }
+
   *,
   *::before,
   *::after {

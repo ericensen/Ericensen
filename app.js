@@ -13,6 +13,7 @@ import {
   masteryScore
 } from "./lib/celebrityLearning.mjs";
 import { quickCluesWords } from "./data/quickCluesWords.mjs";
+import { setupBogle } from "./lib/bogle.mjs";
 
 const routes = new Map([
   ["home", document.querySelector("#home-view")],
@@ -21,6 +22,7 @@ const routes = new Map([
   ["tasha", document.querySelector("#tasha-view")],
   ["ecosystem", document.querySelector("#ecosystem-view")],
   ["quickclues", document.querySelector("#quickclues-view")],
+  ["bogle", document.querySelector("#bogle-view")],
   ["starhopper", document.querySelector("#starhopper-view")],
   ["blocks", document.querySelector("#blocks-view")]
 ]);
@@ -60,6 +62,13 @@ const appRegistry = [
     kicker: "Team word game",
     description: "Race a 90-second clock across five clue decks with two-team scoring.",
     accent: "gold"
+  },
+  {
+    id: "bogle",
+    title: "Bogle",
+    kicker: "Word search",
+    description: "Find words in a fresh 5 by 5 letter grid against a 90-second clock.",
+    accent: "teal"
   },
   {
     id: "starhopper",
@@ -153,6 +162,7 @@ function renderRoute() {
   tashaTrivia.setRouteActive(activeRoute === "tasha");
   ecosystemLab.setRouteActive(activeRoute === "ecosystem");
   quickClues.setRouteActive(activeRoute === "quickclues");
+  bogle.setRouteActive(activeRoute === "bogle");
 
   if (activeRoute === "blocks") {
     tetris.draw();
@@ -2595,6 +2605,8 @@ const quickClues = (() => {
     }
   };
 })();
+
+const bogle = setupBogle(routes.get("bogle"));
 
 const starHopper = (() => {
   const canvas = document.querySelector("#starhopper-canvas");

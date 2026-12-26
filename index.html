@@ -6,7 +6,7 @@
     <title>Ericensen Home</title>
     <meta
       name="description"
-      content="A personal homepage and app hub for Ericensen, with FaceCards, NameHat, Katch Fraze, Tasha Trivia, Eco Lab, Star Hopper, and a simple block stacking game."
+      content="A personal homepage and app hub for Ericensen, with FaceCards, NameHat, Katch Fraze, Bogle, Tasha Trivia, Eco Lab, Star Hopper, and a simple block stacking game."
     >
     <meta name="theme-color" content="#f7f5ef">
     <meta property="og:title" content="Ericensen Home">
@@ -31,6 +31,7 @@
           <a href="#tasha" data-nav="tasha">Tasha</a>
           <a href="#ecosystem" data-nav="ecosystem">Eco</a>
           <a href="#quickclues" data-nav="quickclues">Katch Fraze</a>
+          <a href="#bogle" data-nav="bogle">Bogle</a>
           <a href="#starhopper" data-nav="starhopper">Star Hopper</a>
           <a href="#blocks" data-nav="blocks">Blocks</a>
         </nav>
@@ -602,6 +603,24 @@
             </footer>
           </div>
           <button id="quickclues-close" class="quickclues-close button quiet" type="button" aria-label="End round and exit fullscreen" title="End round" hidden>&times;</button>
+        </section>
+
+        <section id="bogle-view" class="view bogle-view" aria-labelledby="bogle-title">
+          <div class="bogle-header">
+            <h1 id="bogle-title">Bogle</h1>
+            <div class="bogle-timer" aria-label="Round timer">
+              <span id="bogle-status" role="status">Ready</span>
+              <strong id="bogle-time" role="timer">1:30</strong>
+            </div>
+            <button id="bogle-close" class="button quiet bogle-close" type="button" aria-label="Exit fullscreen and end round" title="Exit fullscreen" hidden>&times;</button>
+          </div>
+          <div class="bogle-play-area">
+            <div id="bogle-board" class="bogle-board" aria-label="Five by five letter board"></div>
+          </div>
+          <div class="bogle-controls">
+            <div class="bogle-progress" aria-hidden="true"><span id="bogle-progress"></span></div>
+            <button id="bogle-shake" class="button primary" type="button">Shake!</button>
+          </div>
         </section>
 
         <section id="starhopper-view" class="view game-view starhopper-view" aria-labelledby="starhopper-title">
