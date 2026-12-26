@@ -127,17 +127,20 @@
               </div>
 
               <div id="capture-body" class="tile-body">
-                <label class="field-label" for="name-input">Names</label>
+                <label class="field-label" for="name-input">Full roster (one name per line)</label>
                 <textarea
                   id="name-input"
                   rows="6"
                   spellcheck="false"
+                  aria-describedby="name-edit-status"
                   placeholder="Alice, Ben, Carmen..."
                 ></textarea>
                 <div class="capture-actions">
                   <button id="parse-button" class="button primary" type="button">Update List</button>
                   <button id="clear-input-button" class="button ghost" type="button">Clear Text</button>
                 </div>
+                <p id="name-edit-status" class="status-line" role="status"></p>
+                <button id="discard-name-edits-button" class="text-button" type="button" hidden>Discard edits</button>
                 <p id="voice-status" class="status-line" role="status"></p>
 
                 <form id="add-name-form" class="add-name-form">

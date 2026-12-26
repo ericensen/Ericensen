@@ -103,6 +103,8 @@ const elements = {
   addNameForm: document.querySelector("#add-name-form"),
   parseButton: document.querySelector("#parse-button"),
   clearInputButton: document.querySelector("#clear-input-button"),
+  discardNameEditsButton: document.querySelector("#discard-name-edits-button"),
+  nameEditStatus: document.querySelector("#name-edit-status"),
   listenButton: document.querySelector("#listen-button"),
   voiceStatus: document.querySelector("#voice-status"),
   nameList: document.querySelector("#name-list"),
@@ -269,10 +271,66 @@ function syncDrawQueue({ reshuffle = false } = {}) {
 
 function setNames(nextNames) {
   state.names = dedupeNames(nextNames);
-  state.drawn = state.drawn.filter((name) => state.names.includes(name));
+  const byName = new Map(state.names.map((name) => [name.toLocaleLowerCase(), name]));
+  state.drawn = dedupeNames(state.drawn.map((name) => byName.get(name.toLocaleLowerCase())).filter(Boolean));
+  state.drawQueue = state.drawQueue.map((name) => byName.get(name.toLocaleLowerCase())).filter(Boolean);
+  if (state.activeDraw) {
+    state.activeDraw = byName.get(state.activeDraw.toLocaleLowerCase()) || null;
+    if (state.activeDraw) {
+      elements.drawnName.textContent = state.activeDraw;
+    } else {
+      elements.drawModal.hidden = true;
+    }
+  }
   syncDrawQueue();
   saveNameState();
+  elements.nameInput.value = state.names.join("\n");
   renderNames();
+}
+
+function hasNameEdits() {
+  return elements.nameInput.value !== state.names.join("\n");
+}
+
+function renderNameEdits() {
+  const pending = hasNameEdits();
+  elements.nameEditStatus.textContent = pending
+    ? "Unsaved edits. Update List to apply them."
+    : `List is up to date. ${state.names.length} ${state.names.length === 1 ? "name" : "names"}.`;
+  elements.nameEditStatus.dataset.tone = pending ? "warning" : "success";
+  elements.discardNameEditsButton.hidden = !pending;
+  elements.nameList.querySelectorAll("input, button").forEach((control) => {
+    control.disabled = pending;
+  });
+  elements.drawButton.disabled = pending || remainingNames().length === 0;
+  elements.clearRosterButton.disabled = state.names.length === 0 && !pending;
+  if (pending) {
+    elements.drawMessage.textContent = "Update List or discard your edits before drawing.";
+  } else {
+    const remaining = remainingNames().length;
+    elements.drawMessage.textContent = state.names.length === 0
+      ? "Add names to begin."
+      : remaining === 0
+        ? "All names have been drawn."
+        : `${remaining} ready in a shuffled order.`;
+  }
+}
+
+function appendNames(names) {
+  const pending = hasNameEdits();
+  const current = pending ? parseNamesFromText(elements.nameInput.value) : state.names;
+  const next = dedupeNames([...current, ...names]);
+  if (pending) {
+    const known = new Set(current.map((name) => name.toLocaleLowerCase()));
+    const additions = next.filter((name) => !known.has(name.toLocaleLowerCase()));
+    if (additions.length) {
+      elements.nameInput.value = [elements.nameInput.value.trimEnd(), ...additions].filter(Boolean).join("\n");
+    }
+    renderNameEdits();
+  } else {
+    setNames(next);
+  }
+  return next.length - current.length;
 }
 
 function renderNames() {
@@ -309,21 +367,14 @@ function renderNames() {
   elements.nameTotal.textContent = state.names.length;
   elements.remainingTotal.textContent = remaining.length;
   elements.drawnTotal.textContent = state.drawn.length;
-  elements.drawButton.disabled = remaining.length === 0;
   elements.resetDrawsButton.disabled = state.drawn.length === 0;
-  elements.clearRosterButton.disabled = state.names.length === 0;
   elements.redrawNameButton.disabled = !(state.activeDraw && state.drawQueue.length > 0);
-  elements.drawMessage.textContent =
-    state.names.length === 0
-      ? "Add names to begin."
-      : remaining.length === 0
-        ? "All names have been drawn."
-        : `${remaining.length} ready in a shuffled order.`;
   elements.drawMeterBar.style.width = state.names.length
     ? `${Math.max(4, (remaining.length / state.names.length) * 100)}%`
     : "0%";
 
   renderHistory();
+  renderNameEdits();
 }
 
 function renderHistory() {
@@ -338,22 +389,27 @@ function renderHistory() {
 
 function setupNameHat() {
   loadNameState();
+  elements.nameInput.value = state.names.join("\n");
   renderNames();
 
   elements.parseButton.addEventListener("click", () => {
     const parsed = parseNamesFromText(elements.nameInput.value);
-    setNames([...state.names, ...parsed]);
-    if (parsed.length) {
-      elements.nameInput.value = state.names.join("\n");
-    }
-    elements.voiceStatus.textContent = parsed.length
-      ? `${parsed.length} ${parsed.length === 1 ? "name" : "names"} captured.`
-      : "No names found.";
+    setNames(parsed);
+    elements.voiceStatus.textContent = "";
   });
+
+  elements.nameInput.addEventListener("input", renderNameEdits);
 
   elements.clearInputButton.addEventListener("click", () => {
     elements.nameInput.value = "";
     elements.voiceStatus.textContent = "";
+    renderNameEdits();
+  });
+
+  elements.discardNameEditsButton.addEventListener("click", () => {
+    elements.nameInput.value = state.names.join("\n");
+    elements.voiceStatus.textContent = "";
+    renderNameEdits();
   });
 
   elements.addNameForm.addEventListener("submit", (event) => {
@@ -362,7 +418,7 @@ function setupNameHat() {
     if (!name) {
       return;
     }
-    setNames([...state.names, name]);
+    appendNames([name]);
     elements.singleNameInput.value = "";
   });
 
@@ -375,7 +431,7 @@ function setupNameHat() {
   });
 
   elements.clearRosterButton.addEventListener("click", () => {
-    if (!state.names.length || !window.confirm("Clear all names and drawn history?")) {
+    if ((!state.names.length && !hasNameEdits()) || !window.confirm("Clear all names and drawn history?")) {
       return;
     }
     state.names = [];
@@ -436,10 +492,7 @@ function setupVoice() {
     if (finalText) {
       const parsed = parseNamesFromSpeech(finalText);
       if (parsed.length) {
-        const previousTotal = state.names.length;
-        setNames([...state.names, ...parsed]);
-        elements.nameInput.value = state.names.join("\n");
-        const capturedCount = state.names.length - previousTotal;
+        const capturedCount = appendNames(parsed);
         capturedStatus = capturedCount
           ? `${capturedCount} ${capturedCount === 1 ? "name" : "names"} captured.`
           : "Those names are already on the list.";
@@ -478,6 +531,10 @@ function setupVoice() {
 }
 
 function drawName() {
+  if (hasNameEdits()) {
+    renderNameEdits();
+    return;
+  }
   if (state.drawQueue.length) {
     syncDrawQueue();
   } else {
