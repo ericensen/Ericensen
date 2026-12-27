@@ -9,7 +9,7 @@ assert.deepEqual(generateBogleBoard(() => 0.999), Array(25).fill("Z"));
 function element() {
   const classes = new Set();
   return {
-    children: [], style: {}, hidden: true,
+    children: [], style: {}, dataset: {}, hidden: true,
     classList: {
       add: (name) => classes.add(name),
       remove: (name) => classes.delete(name),

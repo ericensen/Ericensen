@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#f7f5ef">
     <meta property="og:title" content="Ericensen Home">
     <meta property="og:description" content="A flexible personal app hub with small tools and projects.">
-    <link rel="stylesheet" href="./styles.css">
+    <link rel="stylesheet" href="./styles.css?v=screen-awake-2">
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -577,6 +577,7 @@
                 <span class="katchfraze-clock-content">
                   <span id="katchfraze-time">1:30</span>
                   <small id="katchfraze-clock-label">Start round</small>
+                  <span id="katchfraze-wake-status" class="wake-status" role="status" hidden></span>
                 </span>
               </button>
 
@@ -611,6 +612,7 @@
             <div class="bogle-timer" aria-label="Round timer">
               <span id="bogle-status" role="status">Ready</span>
               <strong id="bogle-time" role="timer">1:30</strong>
+              <span id="bogle-wake-status" class="wake-status" role="status" hidden></span>
             </div>
             <button id="bogle-close" class="button quiet bogle-close" type="button" aria-label="Exit fullscreen and end round" title="Exit fullscreen" hidden>&times;</button>
           </div>
@@ -810,6 +812,6 @@
       </main>
     </div>
 
-    <script type="module" src="./app.js"></script>
+    <script type="module" src="./app.js?v=screen-awake-2"></script>
   </body>
 </html>

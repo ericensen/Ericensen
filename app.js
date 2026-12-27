@@ -13,8 +13,8 @@ import {
   masteryScore
 } from "./lib/celebrityLearning.mjs";
 import { katchFrazeWords } from "./data/katchFrazeWords.mjs";
-import { setupBogle } from "./lib/bogle.mjs";
-import { createScreenWakeLock } from "./lib/screenWakeLock.mjs";
+import { setupBogle } from "./lib/bogle.mjs?v=2";
+import { createScreenWakeLock } from "./lib/screenWakeLock.mjs?v=2";
 
 const routes = new Map([
   ["home", document.querySelector("#home-view")],
@@ -2305,7 +2305,7 @@ const ecosystemLab = (() => {
 
 const katchFraze = (() => {
   const view = document.querySelector("#katchfraze-view");
-  const wakeLock = createScreenWakeLock();
+  const wakeLock = createScreenWakeLock(document, navigator, view.querySelector("#katchfraze-wake-status"));
   const storageKey = "ericensen-katchfraze-v1";
   const legacyStorageKey = "ericensen-quickclues-v1";
   const roundSeconds = 90;
@@ -2502,7 +2502,10 @@ const katchFraze = (() => {
     elements.clockProgress.style.strokeDashoffset = String(Math.max(0, Math.min(100, elapsedRatio * 100)));
     if (millisecondsLeft <= 0) {
       finishRound(false);
-    } else if (now >= state.nextBeepAt) {
+      return;
+    }
+    void wakeLock.refresh();
+    if (now >= state.nextBeepAt) {
       playTimerSound();
       state.nextBeepAt = now + 160 + 1840 * (1 - elapsedRatio) ** 1.5;
     }

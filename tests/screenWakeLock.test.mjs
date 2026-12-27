@@ -17,7 +17,11 @@ const device = {
 function sentinel() {
   return {
     released: false,
-    async release() { this.released = true; }
+    addEventListener(event, handler) { this[event + "Handler"] = handler; },
+    async release() {
+      this.released = true;
+      this.releaseHandler?.();
+    }
   };
 }
 const keepAwake = createScreenWakeLock(page, device);
@@ -59,5 +63,46 @@ await createScreenWakeLock(page, {}).start();
 await createScreenWakeLock(page, {
   wakeLock: { request: async () => { throw new Error("Denied"); } }
 }).start();
+
+// A revoked or rejected lock is retried even if visibility never changes.
+const indicator = { dataset: {} };
+const originalNow = Date.now;
+let now = 1000;
+try {
+  Date.now = () => now;
+  const granted = sentinel();
+  const replacement = sentinel();
+  let attempts = 0;
+  const retrying = createScreenWakeLock(page, {
+    wakeLock: {
+      async request() {
+        attempts += 1;
+        if (attempts === 1) throw new Error("Temporary denial");
+        return attempts === 2 ? granted : replacement;
+      }
+    }
+  }, indicator);
+  await retrying.start();
+  assert.equal(indicator.dataset.state, "blocked");
+  await retrying.refresh();
+  assert.equal(attempts, 1);
+  now += 3000;
+  await retrying.refresh();
+  assert.equal(indicator.dataset.state, "awake");
+  await granted.release();
+  assert.equal(indicator.dataset.state, "blocked");
+  now += 3000;
+  await retrying.refresh();
+  assert.equal(indicator.dataset.state, "awake");
+  assert.equal(attempts, 3);
+  retrying.stop();
+  assert.equal(replacement.released, true);
+  assert.equal(indicator.hidden, true);
+  now += 3000;
+  await retrying.refresh();
+  assert.equal(attempts, 3);
+} finally {
+  Date.now = originalNow;
+}
 
 console.log("Screen wake lock tests passed.");

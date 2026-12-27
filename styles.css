@@ -2351,6 +2351,36 @@ a:focus-visible {
   font-weight: 800;
 }
 
+.wake-status {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.wake-status[hidden] {
+  display: none;
+}
+
+.katchfraze-clock .wake-status {
+  max-width: 110px;
+  margin-top: 6px;
+  color: #a3e6c8;
+}
+
+.bogle-timer .wake-status[data-state="awake"] {
+  color: #164e45;
+}
+
+.katchfraze-clock .wake-status[data-state="blocked"],
+.katchfraze-clock .wake-status[data-state="unsupported"] {
+  color: #f2c14e;
+}
+
+.bogle-timer .wake-status[data-state="blocked"],
+.bogle-timer .wake-status[data-state="unsupported"] {
+  color: #9a3c20;
+}
+
 .katchfraze-word-card {
   grid-area: word;
   display: grid;
