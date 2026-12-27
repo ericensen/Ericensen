@@ -2170,13 +2170,13 @@ a:focus-visible {
   font-size: 1rem;
 }
 
-.quickclues-view {
-  --quickclues-mint: #2f8f83;
-  --quickclues-yellow: #f2c14e;
+.katchfraze-view {
+  --katchfraze-mint: #2f8f83;
+  --katchfraze-yellow: #f2c14e;
   padding-bottom: 32px;
 }
 
-.quickclues-header {
+.katchfraze-header {
   display: flex;
   align-items: end;
   justify-content: space-between;
@@ -2184,18 +2184,18 @@ a:focus-visible {
   padding: 38px 0 18px;
 }
 
-.quickclues-header h1 {
+.katchfraze-header h1 {
   max-width: none;
   font-size: 4.6rem;
 }
 
-.quickclues-scoreboard {
+.katchfraze-scoreboard {
   display: grid;
   grid-template-columns: repeat(2, minmax(130px, 1fr));
   gap: 8px;
 }
 
-.quickclues-team {
+.katchfraze-team {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 12px;
@@ -2211,44 +2211,44 @@ a:focus-visible {
   text-align: left;
 }
 
-.quickclues-team span {
+.katchfraze-team span {
   font-size: 0.88rem;
   font-weight: 800;
 }
 
-.quickclues-team small {
+.katchfraze-team small {
   grid-column: 1;
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 750;
 }
 
-.quickclues-team strong {
+.katchfraze-team strong {
   grid-column: 2;
   grid-row: 1 / span 2;
   color: var(--ink);
   font-size: 2rem;
 }
 
-.quickclues-team:hover,
-.quickclues-team:focus-visible {
-  border-color: var(--quickclues-mint);
+.katchfraze-team:hover,
+.katchfraze-team:focus-visible {
+  border-color: var(--katchfraze-mint);
   background: rgba(47, 143, 131, 0.08);
 }
 
-.quickclues-game {
+.katchfraze-game {
   display: grid;
   gap: 12px;
 }
 
-.quickclues-category {
+.katchfraze-category {
   display: grid;
   grid-template-columns: minmax(120px, auto) minmax(220px, 1fr) minmax(120px, auto);
   gap: 10px;
   align-items: stretch;
 }
 
-.quickclues-category-name {
+.katchfraze-category-name {
   display: grid;
   min-height: 66px;
   place-content: center;
@@ -2257,20 +2257,20 @@ a:focus-visible {
   text-align: center;
 }
 
-.quickclues-category-name span,
-.quickclues-category-name small {
+.katchfraze-category-name span,
+.katchfraze-category-name small {
   color: var(--muted);
   font-size: 0.78rem;
   font-weight: 750;
   text-transform: uppercase;
 }
 
-.quickclues-category-name strong {
+.katchfraze-category-name strong {
   margin: 2px 0;
   font-size: 1.35rem;
 }
 
-.quickclues-stage {
+.katchfraze-stage {
   display: grid;
   grid-template-columns: minmax(230px, 0.42fr) minmax(0, 1fr);
   grid-template-areas:
@@ -2286,7 +2286,7 @@ a:focus-visible {
   box-shadow: var(--shadow);
 }
 
-.quickclues-clock {
+.katchfraze-clock {
   position: relative;
   grid-area: clock;
   display: grid;
@@ -2302,11 +2302,11 @@ a:focus-visible {
   cursor: pointer;
 }
 
-.quickclues-clock:disabled {
+.katchfraze-clock:disabled {
   cursor: default;
 }
 
-.quickclues-clock-ring {
+.katchfraze-clock-ring {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -2314,44 +2314,44 @@ a:focus-visible {
   transform: rotate(-90deg);
 }
 
-.quickclues-clock-track,
-.quickclues-clock-progress {
+.katchfraze-clock-track,
+.katchfraze-clock-progress {
   fill: none;
   stroke-width: 8;
 }
 
-.quickclues-clock-track {
+.katchfraze-clock-track {
   stroke: rgba(255, 255, 255, 0.14);
 }
 
-.quickclues-clock-progress {
-  stroke: var(--quickclues-yellow);
+.katchfraze-clock-progress {
+  stroke: var(--katchfraze-yellow);
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
   stroke-linecap: round;
   transition: stroke-dashoffset 200ms linear;
 }
 
-.quickclues-clock-content {
+.katchfraze-clock-content {
   position: relative;
   z-index: 1;
   display: grid;
   place-items: center;
 }
 
-.quickclues-clock #quickclues-time {
+.katchfraze-clock #katchfraze-time {
   font-size: 4.5rem;
   font-weight: 900;
   line-height: 1;
 }
 
-.quickclues-clock small {
+.katchfraze-clock small {
   margin-top: 8px;
   font-size: 1rem;
   font-weight: 800;
 }
 
-.quickclues-word-card {
+.katchfraze-word-card {
   grid-area: word;
   display: grid;
   align-content: center;
@@ -2359,41 +2359,41 @@ a:focus-visible {
   text-align: center;
 }
 
-.quickclues-word-card span,
-.quickclues-word-card small {
+.katchfraze-word-card span,
+.katchfraze-word-card small {
   color: rgba(255, 255, 255, 0.64);
   font-size: 0.84rem;
   font-weight: 800;
   text-transform: uppercase;
 }
 
-.quickclues-word-card strong {
+.katchfraze-word-card strong {
   margin: 16px 0;
   overflow-wrap: anywhere;
   font-size: 3.4rem;
   line-height: 1.02;
 }
 
-.quickclues-actions {
+.katchfraze-actions {
   grid-area: actions;
   display: grid;
 }
 
-.quickclues-actions .button {
+.katchfraze-actions .button {
   min-height: 64px;
   border-color: rgba(255, 255, 255, 0.24);
   color: #fff;
 }
 
-.quickclues-actions .button:disabled {
+.katchfraze-actions .button:disabled {
   opacity: 0.38;
 }
 
-.quickclues-next-word {
-  background: var(--quickclues-mint);
+.katchfraze-next-word {
+  background: var(--katchfraze-mint);
 }
 
-.quickclues-close {
+.katchfraze-close {
   position: absolute;
   top: max(8px, env(safe-area-inset-top));
   right: max(8px, env(safe-area-inset-right));
@@ -2403,15 +2403,15 @@ a:focus-visible {
   line-height: 1;
 }
 
-.quickclues-close[hidden] {
+.katchfraze-close[hidden] {
   display: none;
 }
 
-body.quickclues-playing {
+body.katchfraze-playing {
   overflow: hidden;
 }
 
-body.quickclues-playing #quickclues-view.active-view {
+body.katchfraze-playing #katchfraze-view.active-view {
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -2427,33 +2427,33 @@ body.quickclues-playing #quickclues-view.active-view {
   background: var(--paper);
 }
 
-body.quickclues-playing .quickclues-category,
-body.quickclues-playing .quickclues-footer {
+body.katchfraze-playing .katchfraze-category,
+body.katchfraze-playing .katchfraze-footer {
   display: none;
 }
 
-body.quickclues-playing .quickclues-header {
+body.katchfraze-playing .katchfraze-header {
   flex: none;
   padding: 0 54px 8px 0;
 }
 
-body.quickclues-playing .quickclues-header h1 {
+body.katchfraze-playing .katchfraze-header h1 {
   font-size: 1.5rem;
 }
 
-body.quickclues-playing .quickclues-header .eyebrow {
+body.katchfraze-playing .katchfraze-header .eyebrow {
   display: none;
 }
 
-body.quickclues-playing .quickclues-game {
+body.katchfraze-playing .katchfraze-game {
   flex: 1 0 auto;
 }
 
-body.quickclues-playing .quickclues-stage {
+body.katchfraze-playing .katchfraze-stage {
   min-height: 0;
 }
 
-.quickclues-footer {
+.katchfraze-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -2461,14 +2461,14 @@ body.quickclues-playing .quickclues-stage {
   padding: 8px 0;
 }
 
-.quickclues-footer p {
+.katchfraze-footer p {
   max-width: 540px;
   margin: 0;
   color: var(--muted);
   line-height: 1.45;
 }
 
-.quickclues-score-tools {
+.katchfraze-score-tools {
   display: flex;
   flex-wrap: wrap;
   justify-content: end;
@@ -2507,29 +2507,29 @@ body.quickclues-playing .quickclues-stage {
     grid-template-columns: 1fr;
   }
 
-  .quickclues-header {
+  .katchfraze-header {
     align-items: center;
   }
 
-  .quickclues-header h1 {
+  .katchfraze-header h1 {
     font-size: 3rem;
   }
 
-  .quickclues-stage {
+  .katchfraze-stage {
     grid-template-columns: minmax(190px, 0.4fr) minmax(0, 1fr);
     min-height: 390px;
     padding: 20px;
   }
 
-  .quickclues-clock {
+  .katchfraze-clock {
     width: min(100%, 230px);
   }
 
-  .quickclues-clock #quickclues-time {
+  .katchfraze-clock #katchfraze-time {
     font-size: 3.8rem;
   }
 
-  .quickclues-word-card strong {
+  .katchfraze-word-card strong {
     font-size: 2.7rem;
   }
 
@@ -2838,68 +2838,68 @@ body.quickclues-playing .quickclues-stage {
     font-size: 2rem;
   }
 
-  .quickclues-header {
+  .katchfraze-header {
     gap: 8px;
     padding: 12px 0 10px;
   }
 
-  .quickclues-header .eyebrow {
+  .katchfraze-header .eyebrow {
     display: none;
   }
 
-  .quickclues-header h1 {
+  .katchfraze-header h1 {
     font-size: 1.5rem;
   }
 
-  .quickclues-header > div:first-child {
+  .katchfraze-header > div:first-child {
     flex: 0 0 104px;
   }
 
-  .quickclues-scoreboard {
+  .katchfraze-scoreboard {
     flex: 1 1 auto;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .quickclues-team {
+  .katchfraze-team {
     min-width: 0;
     min-height: 58px;
     gap: 0 4px;
     padding: 6px 8px;
   }
 
-  .quickclues-team span {
+  .katchfraze-team span {
     font-size: 0.72rem;
   }
 
-  .quickclues-team strong {
+  .katchfraze-team strong {
     font-size: 1.45rem;
   }
 
-  .quickclues-team small {
+  .katchfraze-team small {
     font-size: 0.62rem;
   }
 
-  .quickclues-category {
+  .katchfraze-category {
     grid-template-columns: 92px minmax(0, 1fr) 92px;
     gap: 6px;
   }
 
-  .quickclues-category .button {
+  .katchfraze-category .button {
     min-width: 0;
     padding: 8px;
     font-size: 0.78rem;
   }
 
-  .quickclues-category-name {
+  .katchfraze-category-name {
     min-height: 58px;
     padding-inline: 5px;
   }
 
-  .quickclues-category-name strong {
+  .katchfraze-category-name strong {
     font-size: 1rem;
   }
 
-  .quickclues-stage {
+  .katchfraze-stage {
     grid-template-columns: 1fr;
     grid-template-areas:
       "clock"
@@ -2910,47 +2910,47 @@ body.quickclues-playing .quickclues-stage {
     padding: 14px;
   }
 
-  .quickclues-clock {
+  .katchfraze-clock {
     width: min(52svh, 210px);
   }
 
-  .quickclues-clock #quickclues-time {
+  .katchfraze-clock #katchfraze-time {
     font-size: 3.35rem;
   }
 
-  .quickclues-word-card {
+  .katchfraze-word-card {
     min-height: 118px;
   }
 
-  .quickclues-word-card strong {
+  .katchfraze-word-card strong {
     margin: 8px 0;
     font-size: 2.2rem;
   }
 
-  .quickclues-actions .button {
+  .katchfraze-actions .button {
     min-height: 58px;
   }
 
-  .quickclues-footer {
+  .katchfraze-footer {
     align-items: stretch;
     flex-direction: column;
   }
 
-  .quickclues-score-tools .button {
+  .katchfraze-score-tools .button {
     min-width: 0;
     padding-inline: 5px;
     font-size: 0.75rem;
   }
 
-  body.quickclues-playing .quickclues-header > div:first-child {
+  body.katchfraze-playing .katchfraze-header > div:first-child {
     flex-basis: 80px;
   }
 
-  body.quickclues-playing .quickclues-clock {
+  body.katchfraze-playing .katchfraze-clock {
     width: clamp(124px, 34svh, 190px);
   }
 
-  body.quickclues-playing .quickclues-word-card {
+  body.katchfraze-playing .katchfraze-word-card {
     min-height: 100px;
   }
 

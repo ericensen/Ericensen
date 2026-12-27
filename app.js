@@ -12,7 +12,7 @@ import {
   createCelebrityChoices,
   masteryScore
 } from "./lib/celebrityLearning.mjs";
-import { quickCluesWords } from "./data/quickCluesWords.mjs";
+import { katchFrazeWords } from "./data/katchFrazeWords.mjs";
 import { setupBogle } from "./lib/bogle.mjs";
 import { createScreenWakeLock } from "./lib/screenWakeLock.mjs";
 
@@ -22,7 +22,7 @@ const routes = new Map([
   ["facecards", document.querySelector("#facecards-view")],
   ["tasha", document.querySelector("#tasha-view")],
   ["ecosystem", document.querySelector("#ecosystem-view")],
-  ["quickclues", document.querySelector("#quickclues-view")],
+  ["katchfraze", document.querySelector("#katchfraze-view")],
   ["bogle", document.querySelector("#bogle-view")],
   ["starhopper", document.querySelector("#starhopper-view")],
   ["blocks", document.querySelector("#blocks-view")]
@@ -58,7 +58,7 @@ const appRegistry = [
     accent: "olive"
   },
   {
-    id: "quickclues",
+    id: "katchfraze",
     title: "Katch Fraze",
     kicker: "Team word game",
     description: "Race a 90-second clock across five clue decks with two-team scoring.",
@@ -145,7 +145,11 @@ function setupRouter() {
 }
 
 function renderRoute() {
-  const route = window.location.hash.replace("#", "") || "home";
+  let route = window.location.hash.replace("#", "") || "home";
+  if (route === "quickclues") {
+    route = "katchfraze";
+    window.history.replaceState(window.history.state, "", "#katchfraze");
+  }
   const activeRoute = routes.has(route) ? route : "home";
 
   for (const [id, view] of routes) {
@@ -162,7 +166,7 @@ function renderRoute() {
   celebrityTrainer.setRouteActive(activeRoute === "facecards");
   tashaTrivia.setRouteActive(activeRoute === "tasha");
   ecosystemLab.setRouteActive(activeRoute === "ecosystem");
-  quickClues.setRouteActive(activeRoute === "quickclues");
+  katchFraze.setRouteActive(activeRoute === "katchfraze");
   bogle.setRouteActive(activeRoute === "bogle");
 
   if (activeRoute === "blocks") {
@@ -2299,10 +2303,11 @@ const ecosystemLab = (() => {
   };
 })();
 
-const quickClues = (() => {
-  const view = document.querySelector("#quickclues-view");
+const katchFraze = (() => {
+  const view = document.querySelector("#katchfraze-view");
   const wakeLock = createScreenWakeLock();
-  const storageKey = "ericensen-quickclues-v1";
+  const storageKey = "ericensen-katchfraze-v1";
+  const legacyStorageKey = "ericensen-quickclues-v1";
   const roundSeconds = 90;
   const categories = [
     { id: "food", label: "Food" },
@@ -2313,28 +2318,28 @@ const quickClues = (() => {
   ];
   const elements = {
     teamButtons: [
-      document.querySelector("#quickclues-team-one"),
-      document.querySelector("#quickclues-team-two")
+      document.querySelector("#katchfraze-team-one"),
+      document.querySelector("#katchfraze-team-two")
     ],
     scoreValues: [
-      document.querySelector("#quickclues-score-one"),
-      document.querySelector("#quickclues-score-two")
+      document.querySelector("#katchfraze-score-one"),
+      document.querySelector("#katchfraze-score-two")
     ],
-    previousCategory: document.querySelector("#quickclues-category-previous"),
-    nextCategory: document.querySelector("#quickclues-category-next"),
-    categoryValue: document.querySelector("#quickclues-category-value"),
-    categoryCount: document.querySelector("#quickclues-category-count"),
-    clock: document.querySelector("#quickclues-clock"),
-    clockProgress: document.querySelector("#quickclues-clock-progress"),
-    time: document.querySelector("#quickclues-time"),
-    clockLabel: document.querySelector("#quickclues-clock-label"),
-    roundLabel: document.querySelector("#quickclues-round-label"),
-    word: document.querySelector("#quickclues-word"),
-    roundScore: document.querySelector("#quickclues-round-score"),
-    nextWord: document.querySelector("#quickclues-next-word"),
-    close: document.querySelector("#quickclues-close"),
-    status: document.querySelector("#quickclues-status"),
-    reset: document.querySelector("#quickclues-reset")
+    previousCategory: document.querySelector("#katchfraze-category-previous"),
+    nextCategory: document.querySelector("#katchfraze-category-next"),
+    categoryValue: document.querySelector("#katchfraze-category-value"),
+    categoryCount: document.querySelector("#katchfraze-category-count"),
+    clock: document.querySelector("#katchfraze-clock"),
+    clockProgress: document.querySelector("#katchfraze-clock-progress"),
+    time: document.querySelector("#katchfraze-time"),
+    clockLabel: document.querySelector("#katchfraze-clock-label"),
+    roundLabel: document.querySelector("#katchfraze-round-label"),
+    word: document.querySelector("#katchfraze-word"),
+    roundScore: document.querySelector("#katchfraze-round-score"),
+    nextWord: document.querySelector("#katchfraze-next-word"),
+    close: document.querySelector("#katchfraze-close"),
+    status: document.querySelector("#katchfraze-status"),
+    reset: document.querySelector("#katchfraze-reset")
   };
   const state = {
     categoryIndex: 0,
@@ -2353,12 +2358,17 @@ const quickClues = (() => {
 
   function loadState() {
     try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "{}");
+      const current = localStorage.getItem(storageKey);
+      const legacy = current === null ? localStorage.getItem(legacyStorageKey) : null;
+      const saved = JSON.parse(current ?? legacy ?? "{}");
       if (Array.isArray(saved.scores) && saved.scores.length === 2) {
         state.scores = saved.scores.map((score) => Math.max(0, Number(score) || 0));
       }
       if (Number.isInteger(saved.categoryIndex)) {
         state.categoryIndex = ((saved.categoryIndex % categories.length) + categories.length) % categories.length;
+      }
+      if (legacy !== null) {
+        saveState();
       }
     } catch {
       // Start fresh if saved game data is unavailable.
@@ -2392,7 +2402,7 @@ const quickClues = (() => {
       const data = await response.json();
       words = data.celebrities.slice(0, 300).map((person) => person.name);
     } else {
-      words = quickCluesWords[category.id];
+      words = katchFrazeWords[category.id];
     }
     wordCache.set(category.id, words);
     return words;
@@ -2519,7 +2529,7 @@ const quickClues = (() => {
     renderWordsShown();
     setRoundControls(true);
     renderScoreboard();
-    document.body.classList.add("quickclues-playing");
+    document.body.classList.add("katchfraze-playing");
     view.requestFullscreen?.({ navigationUI: "hide" }).then(() => {
       if (!state.running && document.fullscreenElement === view) {
         return document.exitFullscreen();
@@ -2548,7 +2558,7 @@ const quickClues = (() => {
     state.running = false;
     wakeLock.stop();
     state.timerId = 0;
-    document.body.classList.remove("quickclues-playing");
+    document.body.classList.remove("katchfraze-playing");
     elements.time.textContent = formatTime(roundSeconds);
     elements.clockProgress.style.strokeDashoffset = "0";
     elements.roundLabel.textContent = endedEarly ? "Round ended" : "Time";

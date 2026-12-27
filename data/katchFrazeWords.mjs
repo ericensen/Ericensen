@@ -1,4 +1,4 @@
-export const quickCluesWords = Object.freeze({
+export const katchFrazeWords = Object.freeze({
   food: [
     "Apple", "Banana", "Orange", "Strawberry", "Blueberry", "Raspberry", "Watermelon", "Pineapple", "Mango", "Peach",
     "Pear", "Grape", "Cherry", "Lemon", "Lime", "Coconut", "Avocado", "Kiwi", "Pomegranate", "Cantaloupe",

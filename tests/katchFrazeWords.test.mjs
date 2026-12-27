@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { quickCluesWords } from "../data/quickCluesWords.mjs";
+import { katchFrazeWords } from "../data/katchFrazeWords.mjs";
 
 const expectedCategories = ["food", "animals", "geography", "movies"];
 
-assert.deepEqual(Object.keys(quickCluesWords).sort(), expectedCategories.sort());
+assert.deepEqual(Object.keys(katchFrazeWords).sort(), expectedCategories.sort());
 
-for (const [category, words] of Object.entries(quickCluesWords)) {
+for (const [category, words] of Object.entries(katchFrazeWords)) {
   assert.ok(words.length >= 200, `${category} should contain at least 200 clues`);
   assert.ok(words.length <= 400, `${category} should contain no more than 400 clues`);
   assert.equal(
