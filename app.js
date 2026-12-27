@@ -14,6 +14,7 @@ import {
 } from "./lib/celebrityLearning.mjs";
 import { quickCluesWords } from "./data/quickCluesWords.mjs";
 import { setupBogle } from "./lib/bogle.mjs";
+import { createScreenWakeLock } from "./lib/screenWakeLock.mjs";
 
 const routes = new Map([
   ["home", document.querySelector("#home-view")],
@@ -2300,6 +2301,7 @@ const ecosystemLab = (() => {
 
 const quickClues = (() => {
   const view = document.querySelector("#quickclues-view");
+  const wakeLock = createScreenWakeLock();
   const storageKey = "ericensen-quickclues-v1";
   const roundSeconds = 90;
   const categories = [
@@ -2512,6 +2514,7 @@ const quickClues = (() => {
     state.wordsShown = 1;
     state.nextBeepAt = performance.now() + 500;
     state.endAt = performance.now() + roundSeconds * 1000;
+    void wakeLock.start();
     elements.roundLabel.textContent = "Round in progress";
     renderWordsShown();
     setRoundControls(true);
@@ -2543,6 +2546,7 @@ const quickClues = (() => {
     if (!state.running) return;
     window.clearInterval(state.timerId);
     state.running = false;
+    wakeLock.stop();
     state.timerId = 0;
     document.body.classList.remove("quickclues-playing");
     elements.time.textContent = formatTime(roundSeconds);
